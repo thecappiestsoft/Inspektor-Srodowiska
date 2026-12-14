@@ -1,5 +1,7 @@
 # Inspektor Środowiska – wersja developerska
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [Inspektor Środowiska na CappySoft.pl](https://cappysoft.pl/2026/11/08/inspektor-srodowiska/)
+
 Edukacyjna gra detektywistyczna (chemia + ochrona środowiska, klasa 8 i liceum) dla 3–5 graczy przy jednym komputerze. Działa w przeglądarce, bez backendu, bez builda i bez zależności npm.
 
 © 2026 CappySoft.pl
