@@ -5,6 +5,8 @@
 
 /* ============ LOGIKA ============ */
 const curP=()=>S.players[S.cur];
+/* czyj notatnik widać: na telefonie zawsze własny, przy jednym komputerze osoby, która ma turę */
+const meP=()=>Room.guest?S.players[Room.seat()]:curP();
 const curEvent=()=>S&&S.evI>=0?S.evList[LANG][S.evI]:null;
 const modOn=id=>{const e=curEvent();return !!e&&e.id===id&&S.eventRound===S.round};
 function addLog(fn){S.log.unshift({r:S.round,t:both(fn)})}

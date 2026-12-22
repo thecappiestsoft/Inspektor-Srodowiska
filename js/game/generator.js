@@ -112,6 +112,6 @@ function newGame(){
   S={v:2,phase:'play',cfg:{mode:UI.setupMode,timer:UI.setupTimer,cheat:UI.setupCheat},players,cur:0,round:1,stage:'curtain',roll:null,reach:null,actUI:null,last:null,
     sol,decks:both(()=>genDecks(sol)),evList:both(()=>genEvents(sol,rest)),evI:-1,eventRound:0,log:[],timeLeft:UI.setupTimer?UI.setupTimer*60000:null,paused:false,finalRound:false,endAt:null,winner:null,endReason:null,bonus:false,report:{}};
   addLog(()=>T('Sprawa otwarta. Inspektorzy zbierają się w laboratorium terenowym. W kopercie: substancja, zakład i droga zrzutu.','Case opened. The inspectors gather at the field laboratory. In the envelope: a substance, a plant and a discharge route.'));
-  UI.tab='akcje';UI.ov=null;
+  UI.tab='akcje';UI.ov=null;Room.begin();
   render();
 }

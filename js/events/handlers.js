@@ -22,17 +22,18 @@ function bindTop(){
   document.querySelectorAll('.top [data-a]').forEach(b=>b.onclick=()=>handleA(b.dataset.a));
 }
 function bindMap(){
+  if(Room.on())return;
   document.querySelectorAll('#dyn .mapnode.can').forEach(g=>{g.onclick=()=>moveTo(g.dataset.node);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();moveTo(g.dataset.node)}}});
 }
 function bindSide(){
   document.querySelectorAll('.side [data-a]').forEach(b=>b.onclick=()=>handleA(b.dataset.a));
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>moveTo(b.dataset.go));
-  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;const g={docs:()=>readDeck('plant'),office:()=>readDeck('office'),village:()=>readDeck('village'),fish:()=>readDeck('fish'),refill:doRefill,skip:()=>{S.last=null;const p=curP();addLog(()=>T(`${pname(p)} nie wykonuje akcji.`,`${pname(p)} takes no action.`));finishAction()},test:()=>{S.actUI='test';render()},conf:()=>{S.actUI='conf';render()}};g[a]&&g[a]()});
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;const g={docs:()=>readDeck('plant'),office:()=>readDeck('office'),village:()=>readDeck('village'),fish:()=>readDeck('fish'),refill:()=>doRefill(),skip:()=>skipAction(),test:()=>{S.actUI='test';render()},conf:()=>{S.actUI='conf';render()}};g[a]&&g[a]()});
   document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>doTest(b.dataset.test));
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{UI.tab=b.dataset.tab;render()});
   document.querySelectorAll('[data-evf]').forEach(b=>b.onclick=()=>{UI.evf=b.dataset.evf;render()});
-  document.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{const p=curP();const c=b.dataset.mark;const cur=p.marks[c]||(p.auto[c]?'x':'');const nx={'':'x',x:'q',q:'v',v:''}[cur];p.marks[c]=nx;if(nx===''&&p.auto[c])p.marks[c]='x';render()});
-  const nt=$('#notes');if(nt)nt.oninput=()=>{curP().notes=nt.value;save()};
+  document.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{const p=meP();const c=b.dataset.mark;const cur=p.marks[c]||(p.auto[c]?'x':'');const nx={'':'x',x:'q',q:'v',v:''}[cur];p.marks[c]=nx;if(nx===''&&p.auto[c])p.marks[c]='x';render()});
+  const nt=$('#notes');if(nt)nt.oninput=()=>{meP().notes=nt.value;save()};
 }
 function handleA(a){
   switch(a){
@@ -47,15 +48,19 @@ function handleA(a){
     case 'follow':doFollow();break;
     case 'endturn':endTurn();break;
     case 'accuse':UI.ovData={};UI.ov='accuse';renderOv();break;
+    case 'roomcode':Room.showCode();break;
+    case 'roomskip':Room.skip();break;
+    case 'roomleave':Room.leave();break;
     case 'showend':UI.ov='end';renderOv();break;
   }
 }
 function bindOv(){
   const ov=$('#ov');
   ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>handleO(b.dataset.o));
-  ov.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{grabNames();UI.setupN=+b.dataset.n;renderOv()});
+  ov.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{grabNames();UI.setupN=+b.dataset.n;Room.setupChanged();renderOv()});
   ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{grabNames();UI.setupMode=b.dataset.mode;renderOv()});
   ov.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>{grabNames();UI.setupTimer=+b.dataset.timer;renderOv()});
+  if(UI.ov==='setup')Room.bindSetup(ov);
   const cb=$('#cheatcb');if(cb)cb.onchange=()=>{UI.setupCheat=cb.checked};
   if(UI.ov==='accuse'){
     const keep=()=>{const d=UI.ovData;d.s=$('#as').value;d.p=$('#ap').value;d.r=$('#ar').value;const j=ov.querySelector('input[name=aj]:checked');d.j=j?j.value:null;const e=ov.querySelector('input[name=aeq]:checked');d.eqi=e?+e.value:-1};
@@ -80,7 +85,7 @@ function handleO(o){
   switch(o){
     case 'close':closeOv();if(S&&S.phase==='play'&&S.stage==='curtain'){UI.ov='curtain';renderOv()}break;
     case 'start':grabNames();newGame();break;
-    case 'resume':try{S=JSON.parse(localStorage.getItem(KEY));UI.ov=null;render()}catch(e){}break;
+    case 'resume':try{S=JSON.parse(localStorage.getItem(KEY));UI.ov=null;if(S.room&&!Room.on())Room.local();render()}catch(e){}break;
     case 'rules':UI.ov='rules';renderOv();break;
     case 'beginTurn':UI.ov=null;startTurn();break;
     case 'doNew':try{localStorage.removeItem(KEY)}catch(e){}S=null;UI.ov='setup';render();break;

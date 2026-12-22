@@ -11,3 +11,4 @@ function start(data){
 }
 if(window.claude?.hot?.snapshot)window.claude.hot.snapshot(()=>({S,UI,LANG}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+Room.boot();

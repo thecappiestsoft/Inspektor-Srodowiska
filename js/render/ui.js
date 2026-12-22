@@ -22,20 +22,21 @@ function fmtTime(ms){if(ms==null)return '∞';ms=Math.max(0,ms);const m=Math.flo
 const SUN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
 const MOON='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>';
 const themeSeg=()=>{const t=effTheme();return `<div class="seg small theme" role="group" aria-label="${T('Motyw','Theme')}"><button data-theme-set="light" aria-pressed="${t==='light'}" title="${T('Tryb jasny','Light mode')}" aria-label="${T('Tryb jasny','Light mode')}">${SUN}</button><button data-theme-set="dark" aria-pressed="${t==='dark'}" title="${T('Tryb ciemny','Dark mode')}" aria-label="${T('Tryb ciemny','Dark mode')}">${MOON}</button></div>`};
-const langSeg=()=>`<div class="seg small" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="${LANG==='pl'}" title="Polski">PL</button><button data-lang="en" aria-pressed="${LANG==='en'}" title="English">EN</button></div>`;
+const langSeg=()=>Room.guest?'':`<div class="seg small" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="${LANG==='pl'}" title="Polski">PL</button><button data-lang="en" aria-pressed="${LANG==='en'}" title="English">EN</button></div>`;
 
 function render(){
   const root=$('#root');
-  if(!S||!S.phase){root.innerHTML=topHTML(false);if(!UI.ov)UI.ov='setup';renderOv();bindTop();return}
+  if(Room.guest&&!(S&&S.phase))return Room.waiting();
+  if(!S||!S.phase){root.innerHTML=topHTML(false);if(!UI.ov)UI.ov='setup';renderOv();bindTop();Room.publish();return}
   root.innerHTML=topHTML(true)+bannerHTML()+`<div class="app"><div class="mapwrap"><svg id="map" viewBox="0 0 1000 740" role="img" aria-label="${T('Mapa okolicy Jeziora Olszynowego','Map of the area around Lake Olszynowe')}">${staticMap()}<g id="dyn">${dynMap()}</g></svg>${legendHTML()}</div><div class="side">${playersHTML()}${S.phase==='play'?turnHTML():endSideHTML()}${privateHTML()}</div></div>`;
   bindTop();bindMap();bindSide();
-  if(S.phase==='play'&&S.stage==='curtain'&&!UI.ov)UI.ov='curtain';
-  renderOv();save();
+  if(S.phase==='play'&&S.stage==='curtain'){if(Room.on())return startTurn();if(!UI.ov&&!Room.guest)UI.ov='curtain'}
+  renderOv();save();Room.publish();
 }
 function topHTML(play){
   return `<header class="top"><div class="brand"><div class="badge" aria-hidden="true">${T('IŚ','EI')}</div><div><h1>${T('Inspektor Środowiska','Environmental Inspector')}</h1><p>${T('Sprawa nr 47/2026 · śnięte ryby w Jeziorze Olszynowym','Case no. 47/2026 · dead fish in Lake Olszynowe')}</p></div></div>
   <div class="topinfo">${play&&S?`<span class="pill">${T('Runda','Round')} <b>${S.round}</b></span><span class="pill ${S.timeLeft!=null&&S.timeLeft<5*60000?'alert':''}" id="timerpill">${T('Czas','Time')} <b id="timer">${fmtTime(S.timeLeft)}</b>${S.paused?T(' · pauza',' · paused'):''}</span><span class="pill">${S.cfg.mode==='8'?T('Poziom: klasa 8','Level: grade 8'):T('Poziom: liceum','Level: high school')}</span>`:''}
-  <button class="btn small" data-a="rules">${T('Zasady','Rules')}</button>${!S||S.cfg.cheat||S.phase==='end'?`<button class="btn small" data-a="cheat">${T('Ściąga odczynników','Reagent sheet')}</button>`:''}${play?`<button class="btn small" data-a="teacher">${T('Prowadzący','Teacher')}</button>`:''}<button class="btn small" data-a="newgame">${T('Nowa gra','New game')}</button>${themeSeg()}${langSeg()}</div></header>`;
+  <button class="btn small" data-a="rules">${T('Zasady','Rules')}</button>${!S||S.cfg.cheat||S.phase==='end'?`<button class="btn small" data-a="cheat">${T('Ściąga odczynników','Reagent sheet')}</button>`:''}${Room.guest?`<button class="btn small" data-a="roomleave">${T('Wyjdź z pokoju','Leave the room')}</button>${themeSeg()}`:`${play?`<button class="btn small" data-a="teacher">${T('Prowadzący','Teacher')}</button>`:''}<button class="btn small" data-a="newgame">${T('Nowa gra','New game')}</button>${themeSeg()}${langSeg()}`}</div></header>`;
 }
 function bannerHTML(){
   let b='';const e=curEvent();
@@ -48,7 +49,7 @@ function legendHTML(){
   return `<div class="maplegend">${it('ditch',T('rów','ditch'))}${it('stream',T('potok','stream'))}${it('drain',T('drenaż','drainage'))}${it('pipe',T('kanał deszczowy','storm sewer'))}${it('main',T('kanalizacja sanitarna','sanitary sewer'))}${it('rogue',T('rura bez oznaczeń','unmarked pipe'))}<span><svg viewBox="0 0 34 10"><rect x="12" y="0" width="8" height="8" transform="rotate(45 16 4)" fill="var(--sheet)" stroke="var(--water)" stroke-width="2"/></svg>${T('punkt poboru próbek','sampling point')}</span><span>${T('Woda płynie od zakładów do jeziora · cyfra przy celu = koszt drogi','Water flows from the plants to the lake · number at a destination = movement cost')}</span></div>`;
 }
 function playersHTML(){
-  return `<div class="players">${S.players.map((p,i)=>`<div class="pchip ${i===S.cur&&S.phase==='play'?'cur':''}"><span class="dot" style="background:${p.color}"></span><div><b>${i+1}. ${esc(pname(p))}</b><small>${esc(nShort(p.pos))} · ${T(`${p.hand.length} ${plPL(p.hand.length,'karta','karty','kart')}`,`${p.hand.length} cards`)}</small></div>${p.out?`<span class="tag bad">${T('bez oskarżeń','no accusations')}</span>`:''}${p.suspended?`<span class="tag warn">${T('zawieszony','suspended')}</span>`:''}${S.winner===i?`<span class="tag ok">${T('rozwiązał(a)','solved')}</span>`:''}</div>`).join('')}</div>`;
+  return `<div class="players">${S.players.map((p,i)=>`<div class="pchip ${i===S.cur&&S.phase==='play'?'cur':''}"><span class="dot" style="background:${p.color}"></span><div><b>${i+1}. ${esc(pname(p))}${Room.guest&&Room.seat()===i?T(' (ty)',' (you)'):''}</b><small>${esc(nShort(p.pos))} · ${T(`${p.hand.length} ${plPL(p.hand.length,'karta','karty','kart')}`,`${p.hand.length} cards`)}</small></div>${p.out?`<span class="tag bad">${T('bez oskarżeń','no accusations')}</span>`:''}${p.suspended?`<span class="tag warn">${T('zawieszony','suspended')}</span>`:''}${S.winner===i?`<span class="tag ok">${T('rozwiązał(a)','solved')}</span>`:''}</div>`).join('')}</div>`;
 }
 function actionsFor(node){
   const t=NODES[node].t;const A=[];
@@ -62,6 +63,8 @@ function actionsFor(node){
   return A;
 }
 function turnHTML(){
+  if(Room.on())return Room.turnHTML();
+  if(Room.guest&&Room.seat()!==S.cur)return Room.guestTurnHTML();
   const p=curP();const pos=p.pos;const node=NODES[pos];
   let body='';
   const canAccuse=!p.out&&['roll','act','done','move'].includes(S.stage);
@@ -86,9 +89,10 @@ function turnHTML(){
       if(node.t==='plant')body+=`<p class="note" style="margin-top:10px">${esc(tr(PLANT[pos].desc))}</p>`;
     }
   }else if(S.stage==='done'){
-    body=resultHTML(S.last)+`<div class="row" style="margin-top:14px"><button class="btn primary" data-a="endturn">${T('Zakończ turę','End turn')}</button><span class="note">${T('Zapisz wnioski w notatniku, zanim przekażesz komputer.','Write your conclusions in the notebook before passing the computer on.')}</span></div>`;
+    body=resultHTML(S.last)+`<div class="row" style="margin-top:14px"><button class="btn primary" data-a="endturn">${T('Zakończ turę','End turn')}</button><span class="note">${T('Zapisz wnioski w notatniku, zanim '+(Room.guest?'zakończysz turę.':'przekażesz komputer.'),Room.guest?'Write your conclusions in the notebook before you end your turn.':'Write your conclusions in the notebook before passing the computer on.')}</span></div>`;
   }
-  return `<section class="card turn" style="--pc:${p.color}"><div class="turnhead"><div><div class="eyebrow">${T('Tura · runda','Turn · round')} ${S.round}</div><h2>${esc(pname(p))}</h2><div class="where">${esc(nName(pos))}</div></div>${canAccuse?`<button class="btn" data-a="accuse">${T('Zgłoś rozwiązanie','Submit solution')}</button>`:''}</div>${body}</section>`;
+  if(Room.guest)body+=`<p id="roomMsg" class="note" role="status">${esc(Room.msg())}</p>`;
+  return `<section class="card turn" style="--pc:${p.color}"><div class="turnhead"><div><div class="eyebrow">${Room.guest?T('Twoja tura · runda','Your turn · round'):T('Tura · runda','Turn · round')} ${S.round}</div><h2>${esc(pname(p))}</h2><div class="where">${esc(nName(pos))}</div></div>${canAccuse?`<button class="btn" data-a="accuse">${T('Zgłoś rozwiązanie','Submit solution')}</button>`:''}</div>${body}</section>`;
 }
 function resultHTML(r){
   if(!r)return `<p class="instr">${T('Akcja pominięta.','Action skipped.')}</p>`;
@@ -97,13 +101,13 @@ function resultHTML(r){
   return `<div class="result ${r.k}"><div><div class="eyebrow">${esc(t.sub||'')}</div><h3>${esc(t.title)}</h3>${t.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div></div>`;
 }
 function endSideHTML(){
-  return `<section class="card"><div class="eyebrow">${T('Koniec śledztwa','Investigation over')}</div><h2 style="font-size:22px;margin:4px 0 8px">${S.endReason==='solved'?esc(pname(S.players[S.winner]))+T(' rozwiązuje sprawę',' solves the case'):T('Sprawa nierozwiązana','Case unsolved')}</h2><div class="row"><button class="btn accent" data-a="showend">${T('Rozwiązanie i raport inspektora','Solution and inspector’s report')}</button><button class="btn" data-a="newgame">${T('Nowa gra','New game')}</button></div></section>`;
+  return `<section class="card"><div class="eyebrow">${T('Koniec śledztwa','Investigation over')}</div><h2 style="font-size:22px;margin:4px 0 8px">${S.endReason==='solved'?esc(pname(S.players[S.winner]))+T(' rozwiązuje sprawę',' solves the case'):T('Sprawa nierozwiązana','Case unsolved')}</h2><div class="row"><button class="btn accent" data-a="showend">${T('Rozwiązanie i raport inspektora','Solution and inspector’s report')}</button>${Room.guest?'':`<button class="btn" data-a="newgame">${T('Nowa gra','New game')}</button>`}</div></section>`;
 }
 function privateHTML(){
   if(S.phase==='play'&&S.stage==='curtain')return `<section class="card"><p class="locked">${T('Notatnik, karty i dowody są ukryte do rozpoczęcia tury.','Notebook, cards and evidence stay hidden until the turn starts.')}</p></section>`;
   const tabs=[['akcje',T('Notatnik','Notebook')],['dowody',T('Dowody','Evidence')],['karty',T('Moje karty','My cards')],['dziennik',T('Dziennik zespołu','Team log')]];
-  if(S.phase==='end')return `<section class="card"><div class="tabs" role="tablist"><button role="tab" aria-selected="true">${T('Dziennik zespołu','Team log')}</button></div>${logHTML()}</section>`;
-  const p=curP();let c='';
+  if(S.phase==='end'||Room.on())return `<section class="card"><div class="tabs" role="tablist"><button role="tab" aria-selected="true">${T('Dziennik zespołu','Team log')}</button></div>${logHTML()}</section>`;
+  const p=meP();let c='';
   if(UI.tab==='akcje')c=notebookHTML(p);
   else if(UI.tab==='dowody')c=evidenceHTML(p);
   else if(UI.tab==='karty')c=handHTML(p);

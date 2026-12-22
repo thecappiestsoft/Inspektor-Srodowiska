@@ -4,6 +4,7 @@
  */
 
 /* --- akcje --- */
+function skipAction(){S.last=null;const p=curP();addLog(()=>T(`${pname(p)} nie wykonuje akcji.`,`${pname(p)} takes no action.`));finishAction()}
 function doTest(rid){
   const p=curP();const r=RMAP[rid];
   if(r.max){if(p.inv[rid]<=0)return;p.inv[rid]--}

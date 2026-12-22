@@ -2,7 +2,7 @@
 
 🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [Inspektor Środowiska na CappySoft.pl](https://cappysoft.pl/2026/11/08/inspektor-srodowiska/)
 
-Edukacyjna gra detektywistyczna (chemia + ochrona środowiska, klasa 8 i liceum) dla 3–5 graczy przy jednym komputerze. Działa w przeglądarce, bez backendu, bez builda i bez zależności npm.
+Edukacyjna gra detektywistyczna (chemia + ochrona środowiska, klasa 8 i liceum) dla 3–5 graczy przy jednym komputerze albo na własnych telefonach. Działa w przeglądarce, bez backendu, bez builda i bez zależności npm.
 
 © 2026 CappySoft.pl
 
@@ -14,6 +14,25 @@ Edukacyjna gra detektywistyczna (chemia + ochrona środowiska, klasa 8 i liceum)
   npx serve .          # albo
   python3 -m http.server 8000
   ```
+
+## Własne telefony
+
+W ustawieniach gry wybierz **Urządzenia → Własne telefony**, otwórz pokój i pokaż kod QR.
+
+- Na wspólnym ekranie zostaje mapa, tura i dziennik zespołu. Karty, notatnik, dowody i wyniki badań są tylko na telefonach, więc nikt nie odwraca wzroku i nie ma zasłony między turami.
+- Poza swoją turą można czytać dowody i uzupełniać notatnik.
+- Jednym inspektorem może grać kilka osób, więc w grę zagra cała klasa podzielona na 3–5 zespołów. Każdy telefon ma własny notatnik.
+- Ruch wykonuje telefon osoby, która ma turę. Osoba prowadząca może pominąć turę, gdy ktoś straci połączenie.
+- Na końcu każdy telefon pisze własny raport inspektora.
+- Telefon nie dostaje rozwiązania ani cudzych kart, dopóki trwa sprawa. Bez kont i nazwisk, z losowymi pseudonimami.
+- Po odświeżeniu strony gra i telefony wracają do pokoju. Po zamknięciu pokoju można grać dalej przy jednym komputerze.
+- Pokój potrzebuje internetu. Gra przy jednym komputerze działa bez niego i niczego nie wysyła.
+
+Kod: `js/room.js` (telefony pokazują te same widoki co gra przy komputerze, a ich ruchy sprawdza i wykonuje wspólny ekran), `css/room.css`, połączenie: `js/core/kapi-room.js` (kopia modułu KapiRoom, nie zmieniać tutaj).
+
+## Testy
+
+`node tools/room-test.js` (Chrome lub Edge, bez internetu). Części osobno: `solo`, `tura`, `sprawa`, `powrot`.
 
 ## Struktura
 
@@ -49,6 +68,7 @@ inspektor-srodowiska/
     │   └── overlays.js     # setup, kurtyna, zasady, ściąga, oskarżenie, panel prowadzącego, raport
     ├── events/
     │   └── handlers.js     # klik → akcja (bindTop/bindMap/bindSide/bindOv, handleA, handleO)
+    ├── room.js             # gra na własnych telefonach
     └── main.js             # start aplikacji
 ```
 

@@ -1,0 +1,18 @@
+/*
+ * room.css
+ * Gra na własnych telefonach: okno z kodem, ekran oczekiwania, układ telefonu.
+ */
+.room-dlg{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);margin:auto;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);padding:18px}
+.room-dlg::backdrop{background:color-mix(in srgb,var(--paper) 86%,transparent)}
+.room-dlg h2{font-size:24px;font-weight:800}
+.room-dlg summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline}
+.kr{--kr-bg:var(--sheet);--kr-fg:var(--ink);--kr-accent:var(--ink);--kr-accent-fg:var(--paper);--kr-muted:var(--muted);--kr-error:var(--bad);--kr-line:var(--line);--kr-radius:8px;--kr-font:400 1rem/1.5 var(--body)}
+#roomSeats{display:inline-flex;flex-wrap:wrap;gap:6px}
+.room-wait{margin:24px auto}
+.is-busy .side button{opacity:.6;pointer-events:none}
+@media (max-width:1020px){
+  .is-guest .side{order:-1}
+  .is-guest .btn,.is-guest .choice,.is-guest .reach button,.is-guest .tabs button,.is-guest .filters button,.is-guest .seg button{min-height:44px}
+  .is-guest .brand{display:none}
+  .is-guest textarea,.is-guest select,.is-guest input[type=text]{font-size:16px}
+}
