@@ -5,7 +5,7 @@
  * Bez pokoju gra działa przy jednym komputerze i niczego nie wysyła. Połączenie: js/core/kapi-room.js (kopia modułu, nie zmieniać tutaj).
  */
 const Room=(()=>{
-  const KR=window.KapiRoom,HASH=location.hash,MEMO='inspektor-telefon';
+  const KR=window.CappyRoom,HASH=location.hash,MEMO='inspektor-telefon';
   let host=null,guest=null,opening=false,queued=false,msg='';
   /* --- wspólne --- */
   function opts(){const q=new URLSearchParams(location.search),o={app:'inspektorsrodowiska',lang:LANG,nicks:'generated'};
@@ -15,7 +15,7 @@ const Room=(()=>{
     return o}
   const problem=()=>KR?KR.support():'unsupported';
   const say=t=>{msg=t||'';const e=$('#roomMsg');if(e)e.textContent=msg};
-  const err=e=>say(KR?KR.errorText(e,LANG):'KapiRoom');
+  const err=e=>say(KR?KR.errorText(e,LANG):'CappyRoom');
   const seatOf=p=>p&&/^t\d$/.test(p.team||'')?+p.team[1]:-1;
   const phones=i=>host?host.people.filter(p=>p.online&&!p.pilot&&seatOf(p)===i).length:0;
   const on=()=>!!(host&&S&&S.room);

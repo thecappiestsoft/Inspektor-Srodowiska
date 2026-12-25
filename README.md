@@ -28,7 +28,7 @@ W ustawieniach gry wybierz **Urządzenia → Własne telefony**, otwórz pokój 
 - Po odświeżeniu strony gra i telefony wracają do pokoju. Po zamknięciu pokoju można grać dalej przy jednym komputerze.
 - Pokój potrzebuje internetu. Gra przy jednym komputerze działa bez niego i niczego nie wysyła.
 
-Kod: `js/room.js` (telefony pokazują te same widoki co gra przy komputerze, a ich ruchy sprawdza i wykonuje wspólny ekran), `css/room.css`, połączenie: `js/core/kapi-room.js` (kopia modułu KapiRoom, nie zmieniać tutaj).
+Kod: `js/room.js` (telefony pokazują te same widoki co gra przy komputerze, a ich ruchy sprawdza i wykonuje wspólny ekran), `css/room.css`, połączenie: `js/core/kapi-room.js` (kopia modułu CappyRoom, nie zmieniać tutaj).
 
 ## Testy
 
