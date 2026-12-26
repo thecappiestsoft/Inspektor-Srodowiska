@@ -95,17 +95,22 @@ const Room=(()=>{
       actUI:old&&old.seq===s.seq?old.actUI:null,report:old?old.report:m.report||{},
       players:s.players.map((p,i)=>Object.assign({hand:Array(p.n).fill(''),inv:{},marks:{},auto:{},ev:[],notes:'',stats:{tests:0,docs:0,conf:0}},p,{stats:p.stats||{tests:0,docs:0,conf:0}},i===d.seat?{hand:d.hand,inv:d.inv,auto:d.auto,ev:d.ev,marks:m.marks||{},notes:m.notes||''}:{}))};
     const my=S.phase==='play'&&S.cur===d.seat;if(UI.ov==='accuse'&&!my)UI.ov=null;if(S.phase==='end'&&(!old||old.phase!=='end'))UI.ov='end';
-    if(my&&!mine){UI.tab='akcje';if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}}mine=my;keep(render)}
+    if(S.phase==='end'&&UI.ph!=='mapa')UI.ph='ruch';if(my&&!mine){UI.tab='akcje';UI.ph='ruch';if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}}mine=my;keep(render)}
   /** Odświeżenie ekranu nie może zabrać kursora z notatek ani cofnąć wyboru w formularzu. */
   function keep(f){const a=document.activeElement,id=a&&a.id,c=a&&a.selectionStart,e=a&&a.selectionEnd,v={};['cs','cr'].forEach(k=>{const x=$('#'+k);if(x)v[k]=x.value});const sh=$('#ov .sheet'),top=sh?sh.scrollTop:0;
     f();for(const k in v){const x=$('#'+k);if(x)x.value=v[k]}const s2=$('#ov .sheet');if(s2)s2.scrollTop=top;const x=id&&document.getElementById(id);if(x&&x!==document.activeElement){x.focus({preventScroll:true});if(x.tagName==='TEXTAREA')try{x.setSelectionRange(c,e)}catch(q){}}}
   function waiting(){const over=['ended','kicked','left','replaced'].includes(guest.status);const h=over?(guest.status==='replaced'?KR.errorText('replaced',LANG):T('Pokój jest zamknięty','The room is closed')):T('Jesteś w pokoju','You are in the room');
     $('#root').innerHTML=`<section class="sheet room-wait"><div class="eyebrow">${T('Inspektor Środowiska','Environmental Inspector')}</div><h2>${esc(h)}</h2>${over?'':`<p>${T('Sprawa zacznie się, gdy otworzy ją osoba prowadząca. Na tym telefonie zobaczysz swoje karty, notatnik i wyniki badań. Nie pokazuj ich innym inspektorom.','The case starts when the host opens it. This phone will show your cards, notebook and test results. Do not show them to other inspectors.')}</p>`}<div class="row"><button class="btn" data-a="roomleave">${T('Wyjdź z pokoju','Leave the room')}</button>${themeSeg()}</div></section>`;
     $('#root [data-a]').onclick=leave;renderOv()}
+  /** Na wąskim ekranie widać jedną część naraz, a przełącza się je na dole. Układ: css/room.css. */
+  function setPh(k){UI.ph=k;if(k==='mapa')UI.tab='dziennik';else if(k!=='ruch')UI.tab=k;document.body.dataset.ph=k}
+  function navHTML(){const p=S.players[seat()];if(!p)return '';const X=[['ruch',S.phase==='end'?T('Wynik','Result'):T('Ruch','Move')],['akcje',T('Notatnik','Notebook')],['dowody',T('Dowody','Evidence'),p.ev.length],['karty',T('Karty','Cards')],['mapa',T('Mapa','Map')]];
+    document.body.dataset.ph=UI.ph;document.body.classList.toggle('my-turn',S.phase==='play'&&S.cur===seat());
+    return `<nav class="phnav" aria-label="${T('Części gry','Parts of the game')}">${X.filter(([k])=>S.phase!=='end'||k==='ruch'||k==='mapa').map(([k,l,n])=>`<button type="button" data-ph="${k}" aria-pressed="${UI.ph===k}">${l}${n?` <b>${n}</b>`:''}</button>`).join('')}</nav>`}
   function guestTurnHTML(){const p=curP();return `<section class="card turn" style="--pc:${p.color}"><div class="eyebrow">${T('Tura · runda','Turn · round')} ${S.round}</div><h2>${T('Teraz','Now')}: ${esc(pname(p))}</h2><p class="instr">${T('W tym czasie przejrzyj dowody i uzupełnij notatnik.','Meanwhile, go through your evidence and fill in the notebook.')}</p></section>`}
   function leave(){try{guest.leave()}catch(e){}history.replaceState(null,'',location.pathname+location.search);location.reload()}
 
   async function boot(){if(problem())return;
     try{const h=await KR.resumeHost(opts());if(h)return useHost(h);const g=await KR.resumeJoin(opts());if(g)return useGuest(g)}catch(e){err(e)}
     if(KR.parseJoin(HASH)){history.replaceState(null,'',location.pathname+location.search+HASH);showJoin()}}
-  return{boot,on,publish,setupHTML,bindSetup,setupChanged,begin,turnHTML,guestTurnHTML,waiting,skip,showCode,leave,local,seat,msg:()=>msg,get host(){return host},get guest(){return guest}}})();
+  return{boot,on,publish,navHTML,setPh,setupHTML,bindSetup,setupChanged,begin,turnHTML,guestTurnHTML,waiting,skip,showCode,leave,local,seat,msg:()=>msg,get host(){return host},get guest(){return guest}}})();

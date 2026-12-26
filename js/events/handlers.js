@@ -33,6 +33,7 @@ function bindSide(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{UI.tab=b.dataset.tab;render()});
   document.querySelectorAll('[data-evf]').forEach(b=>b.onclick=()=>{UI.evf=b.dataset.evf;render()});
   document.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{const p=meP();const c=b.dataset.mark;const cur=p.marks[c]||(p.auto[c]?'x':'');const nx={'':'x',x:'q',q:'v',v:''}[cur];p.marks[c]=nx;if(nx===''&&p.auto[c])p.marks[c]='x';render()});
+  document.querySelectorAll('.phnav [data-ph]').forEach(b=>b.onclick=()=>{Room.setPh(b.dataset.ph);render();scrollTo(0,0)});
   const nt=$('#notes');if(nt)nt.oninput=()=>{meP().notes=nt.value;save()};
 }
 function handleA(a){
@@ -48,6 +49,7 @@ function handleA(a){
     case 'follow':doFollow();break;
     case 'endturn':endTurn();break;
     case 'accuse':UI.ovData={};UI.ov='accuse';renderOv();break;
+    case 'phmenu':UI.menu=!UI.menu;document.body.classList.toggle('menu-open',UI.menu);$('.phmenu').setAttribute('aria-expanded',UI.menu);break;
     case 'roomcode':Room.showCode();break;
     case 'roomskip':Room.skip();break;
     case 'roomleave':Room.leave();break;

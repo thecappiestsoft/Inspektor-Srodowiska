@@ -28,7 +28,7 @@ function render(){
   const root=$('#root');
   if(Room.guest&&!(S&&S.phase))return Room.waiting();
   if(!S||!S.phase){root.innerHTML=topHTML(false);if(!UI.ov)UI.ov='setup';renderOv();bindTop();Room.publish();return}
-  root.innerHTML=topHTML(true)+bannerHTML()+`<div class="app"><div class="mapwrap"><svg id="map" viewBox="0 0 1000 740" role="img" aria-label="${T('Mapa okolicy Jeziora Olszynowego','Map of the area around Lake Olszynowe')}">${staticMap()}<g id="dyn">${dynMap()}</g></svg>${legendHTML()}</div><div class="side">${playersHTML()}${S.phase==='play'?turnHTML():endSideHTML()}${privateHTML()}</div></div>`;
+  root.innerHTML=topHTML(true)+bannerHTML()+`<div class="app"><div class="mapwrap"><svg id="map" viewBox="0 0 1000 740" role="img" aria-label="${T('Mapa okolicy Jeziora Olszynowego','Map of the area around Lake Olszynowe')}">${staticMap()}<g id="dyn">${dynMap()}</g></svg>${legendHTML()}</div><div class="side">${playersHTML()}${S.phase==='play'?turnHTML():endSideHTML()}${privateHTML()}</div></div>`+(Room.guest?Room.navHTML():'');
   bindTop();bindMap();bindSide();
   if(S.phase==='play'&&S.stage==='curtain'){if(Room.on())return startTurn();if(!UI.ov&&!Room.guest)UI.ov='curtain'}
   renderOv();save();Room.publish();
@@ -36,7 +36,7 @@ function render(){
 function topHTML(play){
   return `<header class="top"><div class="brand"><div class="badge" aria-hidden="true">${T('IŚ','EI')}</div><div><h1>${T('Inspektor Środowiska','Environmental Inspector')}</h1><p>${T('Sprawa nr 47/2026 · śnięte ryby w Jeziorze Olszynowym','Case no. 47/2026 · dead fish in Lake Olszynowe')}</p></div></div>
   <div class="topinfo">${play&&S?`<span class="pill">${T('Runda','Round')} <b>${S.round}</b></span><span class="pill ${S.timeLeft!=null&&S.timeLeft<5*60000?'alert':''}" id="timerpill">${T('Czas','Time')} <b id="timer">${fmtTime(S.timeLeft)}</b>${S.paused?T(' · pauza',' · paused'):''}</span><span class="pill">${S.cfg.mode==='8'?T('Poziom: klasa 8','Level: grade 8'):T('Poziom: liceum','Level: high school')}</span>`:''}
-  <button class="btn small" data-a="rules">${T('Zasady','Rules')}</button>${!S||S.cfg.cheat||S.phase==='end'?`<button class="btn small" data-a="cheat">${T('Ściąga odczynników','Reagent sheet')}</button>`:''}${Room.guest?`<button class="btn small" data-a="roomleave">${T('Wyjdź z pokoju','Leave the room')}</button>${themeSeg()}`:`${play?`<button class="btn small" data-a="teacher">${T('Prowadzący','Teacher')}</button>`:''}<button class="btn small" data-a="newgame">${T('Nowa gra','New game')}</button>${themeSeg()}${langSeg()}`}</div></header>`;
+  ${Room.guest?`<button class="btn small phmenu" data-a="phmenu" aria-expanded="${!!UI.menu}">Menu</button>`:''}<button class="btn small" data-a="rules">${T('Zasady','Rules')}</button>${!S||S.cfg.cheat||S.phase==='end'?`<button class="btn small" data-a="cheat">${T('Ściąga odczynników','Reagent sheet')}</button>`:''}${Room.guest?`<button class="btn small" data-a="roomleave">${T('Wyjdź z pokoju','Leave the room')}</button>${themeSeg()}`:`${play?`<button class="btn small" data-a="teacher">${T('Prowadzący','Teacher')}</button>`:''}<button class="btn small" data-a="newgame">${T('Nowa gra','New game')}</button>${themeSeg()}${langSeg()}`}</div></header>`;
 }
 function bannerHTML(){
   let b='';const e=curEvent();

@@ -23,6 +23,7 @@ W ustawieniach gry wybierz **Urządzenia → Własne telefony**, otwórz pokój 
 - Poza swoją turą można czytać dowody i uzupełniać notatnik.
 - Jednym inspektorem może grać kilka osób, więc w grę zagra cała klasa podzielona na 3–5 zespołów. Każdy telefon ma własny notatnik.
 - Ruch wykonuje telefon osoby, która ma turę. Osoba prowadząca może pominąć turę, gdy ktoś straci połączenie.
+- Na telefonie widać jedną część naraz. Dolny pasek przełącza: Ruch, Notatnik, Dowody, Karty, Mapa.
 - Na końcu każdy telefon pisze własny raport inspektora.
 - Telefon nie dostaje rozwiązania ani cudzych kart, dopóki trwa sprawa. Bez kont i nazwisk, z losowymi pseudonimami.
 - Po odświeżeniu strony gra i telefony wracają do pokoju. Po zamknięciu pokoju można grać dalej przy jednym komputerze.
