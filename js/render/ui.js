@@ -28,7 +28,7 @@ function render(){
   const root=$('#root');
   if(Room.guest&&!(S&&S.phase))return Room.waiting();
   if(!S||!S.phase){root.innerHTML=topHTML(false);if(!UI.ov)UI.ov='setup';renderOv();bindTop();Room.publish();return}
-  root.innerHTML=topHTML(true)+bannerHTML()+`<div class="app"><div class="mapwrap"><svg id="map" viewBox="0 0 1000 740" role="img" aria-label="${T('Mapa okolicy Jeziora Olszynowego','Map of the area around Lake Olszynowe')}">${staticMap()}<g id="dyn">${dynMap()}</g></svg>${legendHTML()}</div><div class="side">${playersHTML()}${S.phase==='play'?turnHTML():endSideHTML()}${privateHTML()}</div></div>`+(Room.guest?Room.navHTML():'');
+  root.innerHTML=topHTML(true)+bannerHTML()+`<div class="app"><div class="mapwrap"><svg id="map" viewBox="0 0 1000 740" role="group" aria-label="${T('Mapa okolicy Jeziora Olszynowego','Map of the area around Lake Olszynowe')}">${staticMap()}<g id="dyn">${dynMap()}</g></svg>${legendHTML()}</div><div class="side">${playersHTML()}${S.phase==='play'?turnHTML():endSideHTML()}${privateHTML()}</div></div>`+(Room.guest?Room.navHTML():'');
   bindTop();bindMap();bindSide();
   if(S.phase==='play'&&S.stage==='curtain'){if(Room.on())return startTurn();if(!UI.ov&&!Room.guest)UI.ov='curtain'}
   renderOv();save();Room.publish();

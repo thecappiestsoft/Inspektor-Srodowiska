@@ -61,7 +61,7 @@ function dynMap(){
     const ly=n.t==='plant'?36:n.t==='pt'?24:32;
     const lbl=n.t==='pt'?n.code:nShort(id);
     const costTag=can?`<g transform="translate(${n.t==='plant'?30:18},${n.t==='plant'?-24:-16})"><circle r="10" fill="var(--accent)"/><text y="4" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--on-accent)">${reach[id]}</text></g>`:'';
-    s+=`<g class="mapnode${can?' can':''}" data-node="${id}" transform="translate(${n.x},${n.y})" ${can?`tabindex="0" role="button" aria-label="${T('Idź do','Go to')}: ${esc(nName(id))}"`:''}><title>${esc(nName(id))}</title>${ring}${shape}
+    s+=`<g class="mapnode${can?' can':''}" data-node="${id}" transform="translate(${n.x},${n.y})" ${can?`tabindex="0" role="button" data-idz="${T('Idź do','Go to')}: ${esc(nName(id))}"`:''}><title>${can?T('Idź do','Go to')+': ':''}${esc(nName(id))}</title>${ring}${shape}
       <text y="${ly}" text-anchor="middle" font-family="${n.t==='pt'?'var(--mono)':'var(--display)'}" font-weight="700" font-size="${n.t==='pt'?12:13.5}" fill="${n.t==='pt'?'var(--water)':'var(--ink)'}" paint-order="stroke" stroke="var(--land)" stroke-width="4">${esc(lbl)}</text>${costTag}</g>`;
   }
   if(S&&S.phase){const byPos={};S.players.forEach((p,i)=>{(byPos[p.pos]=byPos[p.pos]||[]).push(i)});
