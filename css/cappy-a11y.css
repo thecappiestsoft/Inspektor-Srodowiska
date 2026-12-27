@@ -6,3 +6,4 @@ main:focus, [role=main]:focus { outline: none; }
 th { position: relative; }
 /* kontrast (1.4.3) */
 :root[data-theme=light] .btn.accent { background: #8f5c00; border-color: #8f5c00; color: #fff; } @media (prefers-color-scheme: light) { :root:not([data-theme]) .btn.accent { background: #8f5c00; border-color: #8f5c00; color: #fff; } }
+.mapopis { margin: 8px 12px 12px; font-size: 14px; } .mapopis summary { cursor: pointer; font-weight: 600; padding: 6px 0; } .mapopis ul { margin: 6px 0; padding-left: 20px; }
