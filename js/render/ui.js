@@ -28,7 +28,7 @@ function render(){
   const root=$('#root');
   if(Room.guest&&!(S&&S.phase))return Room.waiting();
   if(!S||!S.phase){root.innerHTML=topHTML(false);if(!UI.ov)UI.ov='setup';renderOv();bindTop();Room.publish();return}
-  root.innerHTML=topHTML(true)+bannerHTML()+`<div class="app"><div class="mapwrap"><svg id="map" viewBox="0 0 1000 740" role="group" aria-label="${T('Mapa okolicy Jeziora Olszynowego','Map of the area around Lake Olszynowe')}">${staticMap()}<g id="dyn">${dynMap()}</g></svg>${legendHTML()}</div><div class="side">${playersHTML()}${S.phase==='play'?turnHTML():endSideHTML()}${privateHTML()}</div></div>`+(Room.guest?Room.navHTML():'');
+  root.innerHTML=topHTML(true)+bannerHTML()+`<div class="app"><div class="mapwrap"><svg id="map" viewBox="0 0 1000 740" role="group" aria-label="${T('Mapa okolicy Jeziora Olszynowego','Map of the area around Lake Olszynowe')}">${staticMap()}<g id="dyn">${dynMap()}</g></svg>${legendHTML()}${mapaSlowami()}</div><div class="side">${playersHTML()}${S.phase==='play'?turnHTML():endSideHTML()}${privateHTML()}</div></div>`+(Room.guest?Room.navHTML():'');
   bindTop();bindMap();bindSide();
   if(S.phase==='play'&&S.stage==='curtain'){if(Room.on())return startTurn();if(!UI.ov&&!Room.guest)UI.ov='curtain'}
   renderOv();save();Room.publish();
@@ -43,6 +43,11 @@ function bannerHTML(){
   if(e&&S.eventRound===S.round)b+=`<div class="banner"><span class="eyebrow">${T('Wydarzenie rundy','Round event')} ${S.round}</span><b>${esc(e.t)}</b><span>${esc(e.x)}</span></div>`;
   if(S.finalRound&&S.phase==='play')b+=`<div class="banner" style="border-color:var(--bad)"><b>${T('Ostatnia runda.','Final round.')}</b><span>${T('Czas śledztwa minął. Każdy gracz ma jeszcze jedną turę – to ostatnia szansa, by zgłosić rozwiązanie.','Investigation time is up. Each player has one more turn – the last chance to submit a solution.')}</span></div>`;
   return b;
+}
+/* mapa słowami: którędy płynie każda droga zrzutu i dokąd można przejść z miejsca, w którym stoi gracz */
+function mapaSlowami(){
+  const p=S&&S.players&&S.players[S.cur],obok=p&&ADJ[p.pos]?(Array.isArray(ADJ[p.pos])?ADJ[p.pos]:[...(ADJ[p.pos].keys?ADJ[p.pos].keys():Object.keys(ADJ[p.pos]))]):[];
+  return `<details class="mapopis"><summary>${T('Mapa słowami','The map in words')}</summary><p>${T('Każda droga prowadzi do jeziora. Miejsca są podane w kolejności, w której płynie woda.','Every route leads to the lake. Places are listed in the order the water flows.')}</p><ul>${ROUTE_IDS.map(r=>`<li><b>${esc(rN(r))}</b> (${esc(tr(ROUTES[r].kind))}): ${ROUTES[r].order.map(n=>esc(nShort(n))).join(' → ')} → ${T('jezioro','the lake')}</li>`).join('')}</ul>${obok.length?`<p><b>${T('Z miejsca','From')} ${esc(nShort(p.pos))}</b> ${T('można przejść do','you can go to')}: ${obok.map(n=>esc(nShort(typeof n==='object'?n.id||n[0]:n))).join(', ')}.</p>`:''}</details>`;
 }
 function legendHTML(){
   const it=(st,t)=>`<span><svg viewBox="0 0 34 10"><line x1="2" y1="5" x2="32" y2="5" ${RSTYLE[st]} /></svg>${t}</span>`;

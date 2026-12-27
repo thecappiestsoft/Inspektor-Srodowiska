@@ -19,6 +19,7 @@ Błędy WCAG w axe przed i po poprawkach: 4 → 0. Liczone łącznie na wszystki
 - [x] Miejsca na mapie można wybrać klawiszem albo z listy (2.1.1)
 - [x] Wynik badania, dokument i wydarzenie rundy są ogłaszane (4.1.3)
 - [x] Czas śledztwa wybiera się na starcie, można grać bez limitu, a prowadzący może go zatrzymać i wydłużyć (2.2.1)
+- [x] Pod mapą jest „Mapa słowami”: którędy płyną rowy i rury oraz dokąd można przejść (1.1.1)
 
 ## Do zrobienia
 
@@ -26,7 +27,6 @@ Błędy WCAG w axe przed i po poprawkach: 4 → 0. Liczone łącznie na wszystki
 
 ## Znane ograniczenia
 
-- Położenie miejsc i rzek na mapie nie jest opisane słowami. Lista dostępnych miejsc i dokumenty wystarczają do gry.
 - Okno pokoju z kodem pochodzi ze wspólnego silnika CappyRoom i ma osobny przegląd.
 
 ## Zgłaszanie problemów
