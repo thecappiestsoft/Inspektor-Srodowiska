@@ -101,3 +101,9 @@ inspektor-srodowiska/
 - `main.js` obsługuje opcjonalne `window.claude.hot` (hot reload w środowisku Claude). Poza nim kod po prostu wywołuje `start({})` – można to bezpiecznie usunąć.
 - Fonty ładowane z Google Fonts; offline przeglądarka użyje fontów zapasowych.
 - Gra jest przeznaczona do pracy z uczniami – nie zbiera żadnych danych osobowych. Imiona graczy i notatki zostają tylko w `localStorage` danej przeglądarki.
+
+## Program na Windows, macOS i Linux
+
+Gotowe wersje, które działają bez internetu i przeglądarki, są w [wydaniach](https://github.com/thecappiestsoft/Inspektor-Srodowiska/releases/latest). Nie mają płatnego podpisu, więc przy pierwszym uruchomieniu system pokaże ostrzeżenie.
+
+Buduje je GitHub Actions z folderu [`desktop/`](desktop): podnieś wersję w `desktop/package.json`, scal zmianę i dodaj tag z tym samym numerem, np. `v1.0.1`. Paczki trafią do szkicu wydania.
